@@ -76,3 +76,15 @@ model Curso {
 
   @@map("cursos")
 }
+
+model Configuracao {
+  id          Int      @id @default(1)
+  whatsapp    String   @db.VarChar(11)
+  email       String   @db.VarChar(254)
+  instagram   String?  @db.VarChar(60)
+  localizacao String   @db.VarChar(80)
+  horario     String   @db.VarChar(80)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("configuracoes")
+}

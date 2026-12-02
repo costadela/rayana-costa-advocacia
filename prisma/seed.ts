@@ -14,7 +14,7 @@ const MESES: Record<string, number> = {
   JUL: 6, AGO: 7, SET: 8, OUT: 9, NOV: 10, DEZ: 11,
 };
 
-// "AGO 2026" -> 1º de agosto de 2026 (o dia certo ela ajusta pelo painel)
+// "AGO 2026" -> 1º de agosto de 2026 
 function converterData(texto: string): Date {
   const [mes, ano] = texto.trim().split(/\s+/);
   const indice = MESES[mes?.toUpperCase()];
@@ -24,7 +24,7 @@ function converterData(texto: string): Date {
   return new Date(Date.UTC(Number(ano), indice, 1));
 }
 
-// "/projetos/foto.jpg" -> "projetos/foto.jpg" (a chave, sem a barra inicial)
+// "/projetos/foto.jpg" -> "projetos/foto.jpg" 
 function paraChave(caminho: string): string {
   return caminho.replace(/^\//, "");
 }
@@ -96,9 +96,26 @@ async function seedCursos() {
   console.log("✓ 2 cursos criados");
 }
 
+async function seedConfiguracao() {
+  await prisma.configuracao.upsert({
+    where: { id: 1 },
+    update: {},
+    create: {
+      id: 1,
+      whatsapp: "32985094669",
+      email: "rayanacosta.adv@hotmail.com",
+      instagram: "rayanacosta.adv",
+      localizacao: "Juiz de Fora, MG",
+      horario: "Segunda a Sexta, 10h – 17h",
+    },
+  });
+  console.log("✓ Configuração de contato pronta");
+}
+
 async function main() {
   await seedProjetos();
   await seedCursos();
+  await seedConfiguracao();
 }
 
 main()
