@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { prisma } from "@/lib/prisma";
 import { isAdminSessionValid, SESSION_COOKIE_NAME } from "@/lib/admin-session";
 
 export async function GET() {
@@ -15,16 +15,9 @@ export async function GET() {
       );
     }
 
-    const supabaseAdmin = createSupabaseAdminClient();
-    const { data: leads, error } = await supabaseAdmin
-      .from("leads")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      console.error("Erro ao buscar leads no Supabase:", error);
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
+        const leads = await prisma.lead.findMany({
+      orderBy: { createdAt: "desc" },
+    });
 
     return NextResponse.json({ leads }, { status: 200 });
   } catch (err) {

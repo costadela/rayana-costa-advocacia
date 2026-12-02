@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum StatusLead {
+  novo
+  contatado
+  sem_resposta
+  cliente
+
+  @@map("status_lead")
+}
+
+model Lead {
+  id        String     @id @default(uuid()) @db.Uuid
+  nome      String     @db.VarChar(200)
+  whatsapp  String     @db.VarChar(11)
+  email     String     @db.VarChar(254)
+  caso      String     @db.Text
+  status    StatusLead @default(novo)
+  anotacao  String?    @db.Text
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("leads")
+}
+
+model Projeto {
+  id        String        @id @default(uuid()) @db.Uuid
+  slug      String        @unique @db.VarChar(120)
+  tag       String        @db.VarChar(40)
+  titulo    String        @db.VarChar(150)
+  local     String        @db.VarChar(120)
+  data      DateTime      @db.Date
+  resumo    String        @db.VarChar(300)
+  descricao String        @db.Text
+  publicado Boolean       @default(false)
+  fotos     ProjetoFoto[]
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("projetos")
+}
+
+model ProjetoFoto {
+  id        String   @id @default(uuid()) @db.Uuid
+  projetoId String   @map("projeto_id") @db.Uuid
+  projeto   Projeto  @relation(fields: [projetoId], references: [id], onDelete: Cascade)
+  chave     String   @db.VarChar(255)
+  ordem     Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([projetoId])
+  @@map("projeto_fotos")
+}
+
+model Curso {
+  id            String   @id @default(uuid()) @db.Uuid
+  selo          String   @db.VarChar(30)
+  titulo        String   @db.VarChar(150)
+  descricao     String   @db.VarChar(600)
+  imagemChave   String?  @map("imagem_chave") @db.VarChar(255)
+  precoAtual    Int?     @map("preco_atual")
+  precoOriginal Int?     @map("preco_original")
+  textoBotao    String   @map("texto_botao") @db.VarChar(30)
+  link          String   @db.VarChar(500)
+  ordem         Int
+  publicado     Boolean  @default(false)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("cursos")
+}

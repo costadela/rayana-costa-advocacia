@@ -9,7 +9,7 @@ type Lead = {
   email: string;
   caso: string;
   status: "novo" | "contatado" | "sem_resposta" | "cliente";
-  created_at: string;
+  createdAt: string;
 };
 
 const LEAD_STATUSES: Lead["status"][] = [
@@ -147,7 +147,7 @@ export default function AdminDashboard() {
           csvCell(l.email),
           csvCell(l.caso),
           csvCell(STATUS_LABEL[l.status]),
-          csvCell(new Date(l.created_at).toLocaleString("pt-BR")),
+          csvCell(new Date(l.createdAt).toLocaleString("pt-BR")),
         ].join(",")
       )
       .join("\n");
@@ -266,7 +266,7 @@ export default function AdminDashboard() {
                       <p className="line-clamp-2 text-xs leading-relaxed">{lead.caso}</p>
                     </td>
                     <td className="px-4 py-4 text-offwhite/60 align-top whitespace-nowrap text-xs">
-                      {new Date(lead.created_at).toLocaleDateString("pt-BR")}
+                      {new Date(lead.createdAt).toLocaleDateString("pt-BR")}
                     </td>
                     <td className="px-4 py-4 align-top">
                       <label className="relative inline-flex items-center gap-2 rounded-md px-1 py-1 text-xs text-offwhite focus-within:ring-1 focus-within:ring-gold">

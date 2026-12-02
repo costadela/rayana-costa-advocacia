@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { prisma } from "@/lib/prisma";
 import { isAdminSessionValid, SESSION_COOKIE_NAME } from "@/lib/admin-session";
 
 const LEAD_STATUSES = ["novo", "contatado", "sem_resposta", "cliente"] as const;
@@ -20,6 +20,9 @@ function isLeadStatus(value: unknown): value is LeadStatus {
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function hasAdminSession() {
   const cookieStore = await cookies();
@@ -52,23 +55,16 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     }
 
     const { id } = await params;
-    const supabaseAdmin = createSupabaseAdminClient();
-    const { data, error } = await supabaseAdmin
-      .from("leads")
-      .update({ status: body.status })
-      .eq("id", id)
-      .select("id")
-      .maybeSingle();
-
-    if (error) {
-      console.error("Erro ao atualizar status do lead no Supabase:", error);
-      return NextResponse.json(
-        { error: "Não foi possível atualizar o status do lead." },
-        { status: 500 }
-      );
+    if (!UUID_REGEX.test(id)) {
+      return NextResponse.json({ error: "Lead não encontrado." }, { status: 404 });
     }
 
-    if (!data) {
+    const { count } = await prisma.lead.updateMany({
+      where: { id },
+      data: { status: body.status },
+    });
+
+    if (count === 0) {
       return NextResponse.json({ error: "Lead não encontrado." }, { status: 404 });
     }
 
@@ -89,23 +85,13 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
     }
 
     const { id } = await params;
-    const supabaseAdmin = createSupabaseAdminClient();
-    const { data, error } = await supabaseAdmin
-      .from("leads")
-      .delete()
-      .eq("id", id)
-      .select("id")
-      .maybeSingle();
-
-    if (error) {
-      console.error("Erro ao excluir lead no Supabase:", error);
-      return NextResponse.json(
-        { error: "Não foi possível excluir o lead." },
-        { status: 500 }
-      );
+    if (!UUID_REGEX.test(id)) {
+      return NextResponse.json({ error: "Lead não encontrado." }, { status: 404 });
     }
 
-    if (!data) {
+    const { count } = await prisma.lead.deleteMany({ where: { id } });
+
+    if (count === 0) {
       return NextResponse.json({ error: "Lead não encontrado." }, { status: 404 });
     }
 

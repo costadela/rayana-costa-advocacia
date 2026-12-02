@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseServer } from "@/lib/supabase/server";
+import { prisma } from "@/lib/prisma";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -51,12 +51,12 @@ export async function POST(request: Request) {
       );
     }
 
-    const { error } = await supabaseServer
-      .from("leads")
-      .insert([{ nome, whatsapp, email, caso, status: "novo" }]);
-
-    if (error) {
-      console.error("Erro ao inserir no Supabase:", error);
+    try {
+      await prisma.lead.create({
+        data: { nome, whatsapp, email, caso },
+      });
+    } catch (error) {
+      console.error("Erro ao salvar lead no banco:", error);
       return NextResponse.json(
         { error: "Não foi possível registrar o contato." },
         { status: 500 }
