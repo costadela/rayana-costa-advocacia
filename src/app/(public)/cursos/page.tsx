@@ -1,18 +1,25 @@
-"use client";
-
+import type { Metadata } from "next";
+import { connection } from "next/server";
 import Image from "next/image";
+import { listarCursosPublicados, type CursoPublico } from "@/lib/conteudo";
 
-export default function Cursos() {
-  function comprarLivro() {
-    window.open("https://chk.eduzz.com/acgwm4ix", "_blank", "noopener,noreferrer");
-  }
+export const metadata: Metadata = {
+  title: "Formação | Dra. Rayana Costa",
+  description:
+    "Conteúdos, materiais e mentorias da Dra. Rayana Costa para estudantes e profissionais do Direito.",
+};
+
+export default async function Cursos() {
+  // Gera a página a cada visita, para mostrar na hora o que ela publicar no painel
+  await connection();
+  const cursos = await listarCursosPublicados();
 
   return (
     <main className="min-h-screen bg-black">
       <section className="max-w-4xl mx-auto px-6 pt-32 pb-24">
         <div className="mb-12">
           <p className="text-gold text-xs tracking-widest uppercase font-medium mb-2">
-            FORMAÇÃO 
+            FORMAÇÃO
           </p>
           <h1 className="font-serif text-3xl sm:text-4xl text-offwhite font-medium">
             Conhecimento que vira prática
@@ -22,89 +29,106 @@ export default function Cursos() {
           </p>
         </div>
 
-        <div className="space-y-8">
-          
-          {/* E-BOOK / LIVRO */}
-          <div className="border border-gold/20 rounded-xl p-6 sm:p-8 bg-black grid sm:grid-cols-[140px_1fr] gap-6 sm:gap-8 items-center">
-            
-            {/* Capa do E-book */}
-            <div className="relative aspect-[3/4] w-36 sm:w-full mx-auto sm:mx-0 rounded-lg overflow-hidden border border-gold/20 shadow-lg group">
-              <Image
-                src="/imagens/capa-livro.jpg"
-                alt="Capa E-book Manual Prático de Execução Penal"
-                fill
-                sizes="140px"
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-            </div>
-
-            {/* Detalhes do Livro */}
-            <div className="space-y-4">
-              <div>
-                <span className="inline-block px-2.5 py-1 text-[11px] font-medium tracking-wider uppercase bg-gold/10 text-gold rounded border border-gold/20 mb-2">
-                  E-book Digital
-                </span>
-                <h2 className="font-serif text-2xl text-offwhite font-medium">
-                  Manual Prático de Execução Penal
-                </h2>
-              </div>
-
-              <p className="text-offwhite/85 text-sm leading-relaxed">
-                Guia prático e objetivo para compreender e atuar na fase de execução penal, com uma abordagem técnica e descomplicada. Desenvolvido para advogados criminalistas e estudantes que desejam aprofundar seus conhecimentos na área.
-              </p>
-
-              <div className="pt-2 flex flex-wrap items-center gap-6 justify-between sm:justify-start">
-                <div className="flex items-baseline gap-2.5">
-                  <span className="text-xs text-offwhite/50 line-through">
-                    R$ 99,00
-                  </span>
-                  <span className="font-serif text-2xl text-gold font-semibold">
-                    R$ 57,00
-                  </span>
-                </div>
-
-                <button
-                  onClick={comprarLivro}
-                  className="w-full sm:w-auto px-6 py-3 bg-gold text-bg font-medium rounded-md hover:bg-goldSoft transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-gold/20 focus-ring cursor-pointer"
-                >
-                  Garantir E-book
-                </button>
-              </div>
-            </div>
-
+        {cursos.length === 0 ? (
+          <p className="text-offwhite/60 text-sm">Novos conteúdos em breve.</p>
+        ) : (
+          <div className="space-y-8">
+            {cursos.map((curso) =>
+              curso.imagemUrl ? (
+                <CardComCapa key={curso.id} curso={curso} imagemUrl={curso.imagemUrl} />
+              ) : (
+                <CardSemCapa key={curso.id} curso={curso} />
+              )
+            )}
           </div>
-          {/* CURSO / MENTORIA PePOAB */}
-          <div className="border border-gold/20 rounded-xl p-6 sm:p-8 bg-black relative overflow-hidden group">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="space-y-3 max-w-xl">
-                <span className="inline-block px-2.5 py-1 text-[11px] font-medium tracking-wider uppercase bg-gold/10 text-gold rounded border border-gold/20">
-                  Mentoria & Preparatório
-                </span>
-                <h2 className="font-serif text-2xl text-offwhite font-medium">
-                  Mentoria PePOAB — Plano de Estudo Personalizado
-                </h2>
-                <p className="text-offwhite/85 text-sm leading-relaxed">
-                  A aprovação na OAB não depende apenas de estudar mais, mas de saber o que estudar, como organizar a rotina e acompanhar a própria evolução. Um plano personalizado de estudos, com metas e acompanhamento até a prova.
-                </p>
-              </div>
-
-              <div className="flex-shrink-0">
-                <a
-                  href="https://pepoab.com.br"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center w-full sm:w-auto px-6 py-3.5 border border-gold text-gold font-medium rounded-md hover:bg-gold hover:text-bg transition-all duration-300 focus-ring"
-                >
-                  Conhecer a Mentoria →
-                </a>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        
+        )}
       </section>
     </main>
+  );
+}
+
+function Selo({ texto }: { texto: string }) {
+  return (
+    <span className="inline-block px-2.5 py-1 text-[11px] font-medium tracking-wider uppercase bg-gold/10 text-gold rounded border border-gold/20">
+      {texto}
+    </span>
+  );
+}
+
+function Preco({ curso }: { curso: CursoPublico }) {
+  if (!curso.precoAtual) return null;
+
+  return (
+    <div className="flex items-baseline gap-2.5">
+      {curso.precoOriginal && (
+        <span className="text-xs text-offwhite/50 line-through">{curso.precoOriginal}</span>
+      )}
+      <span className="font-serif text-2xl text-gold font-semibold">{curso.precoAtual}</span>
+    </div>
+  );
+}
+
+// Layout com capa (como o e-book): capa à esquerda, texto e botão à direita
+function CardComCapa({ curso, imagemUrl }: { curso: CursoPublico; imagemUrl: string }) {
+  return (
+    <div className="border border-gold/20 rounded-xl p-6 sm:p-8 bg-black grid sm:grid-cols-[140px_1fr] gap-6 sm:gap-8 items-center">
+      <div className="relative aspect-[3/4] w-36 sm:w-full mx-auto sm:mx-0 rounded-lg overflow-hidden border border-gold/20 shadow-lg group">
+        <Image
+          src={imagemUrl}
+          alt={`Capa: ${curso.titulo}`}
+          fill
+          sizes="140px"
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+      </div>
+
+      <div className="space-y-4">
+        <div className="space-y-2">
+          <Selo texto={curso.selo} />
+          <h2 className="font-serif text-2xl text-offwhite font-medium">{curso.titulo}</h2>
+        </div>
+
+        <p className="text-offwhite/85 text-sm leading-relaxed">{curso.descricao}</p>
+
+        <div className="pt-2 flex flex-wrap items-center gap-6 justify-between sm:justify-start">
+          <Preco curso={curso} />
+          <a
+            href={curso.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-auto text-center px-6 py-3 bg-gold text-bg font-medium rounded-md hover:bg-goldSoft transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-gold/20 focus-ring"
+          >
+            {curso.textoBotao}
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Layout sem capa (como a mentoria): texto à esquerda, botão à direita
+function CardSemCapa({ curso }: { curso: CursoPublico }) {
+  return (
+    <div className="border border-gold/20 rounded-xl p-6 sm:p-8 bg-black relative overflow-hidden group">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="space-y-3 max-w-xl">
+          <Selo texto={curso.selo} />
+          <h2 className="font-serif text-2xl text-offwhite font-medium">{curso.titulo}</h2>
+          <p className="text-offwhite/85 text-sm leading-relaxed">{curso.descricao}</p>
+          <Preco curso={curso} />
+        </div>
+
+        <div className="flex-shrink-0">
+          <a
+            href={curso.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center w-full sm:w-auto px-6 py-3.5 border border-gold text-gold font-medium rounded-md hover:bg-gold hover:text-bg transition-all duration-300 focus-ring"
+          >
+            {curso.textoBotao} →
+          </a>
+        </div>
+      </div>
+    </div>
   );
 }

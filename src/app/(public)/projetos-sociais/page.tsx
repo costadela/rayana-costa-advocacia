@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Reveal from "../../../components/Reveal";
-import ProjectCard from "../../../components/ProjectCard";
-import { projects, Project } from "../../../lib/projects";
+import { connection } from "next/server";
+import Reveal from "@/components/Reveal";
+import ProjectCard from "@/components/ProjectCard";
+import { listarProjetosPublicados } from "@/lib/conteudo";
 
 export const metadata: Metadata = {
   title: "Projetos Sociais | Dra. Rayana Costa",
@@ -9,7 +10,10 @@ export const metadata: Metadata = {
     "Estudos de caso, iniciativas sociais e defesa técnica humanizada na Execução Penal.",
 };
 
-export default function ProjetosSociaisPage() {
+export default async function ProjetosSociaisPage() {
+  await connection();
+  const projetos = await listarProjetosPublicados();
+
   return (
     <main className="min-h-screen bg-black text-offwhite">
       {/* CABEÇALHO EDITORIAL */}
@@ -46,8 +50,8 @@ export default function ProjetosSociaisPage() {
         <div className="max-w-6xl mx-auto">
           <Reveal>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-start">
-              {projects.map((project: Project) => (
-                <ProjectCard key={project.slug} project={project} />
+              {projetos.map((projeto) => (
+                <ProjectCard key={projeto.slug} project={projeto} />
               ))}
             </div>
           </Reveal>
