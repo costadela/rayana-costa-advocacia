@@ -1,10 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { SITE } from "@/lib/site";
+
+// Para adicionar uma seção nova ao painel, basta incluir uma linha aqui
+const SECOES = [
+  { href: "/admin", rotulo: "Leads" },
+  { href: "/admin/contato", rotulo: "Contato" },
+];
 
 export default function AdminNavbar() {
   const router = useRouter();
+  const pathname = usePathname();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   async function confirmLogout() {
@@ -25,7 +34,7 @@ export default function AdminNavbar() {
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div>
             <h1 className="font-serif text-xl sm:text-2xl font-semibold text-offwhite">
-              Dra. Rayana Costa
+              {SITE.nome}
             </h1>
             <p className="text-[10px] text-gold tracking-[0.2em] uppercase font-medium">
               Painel Administrativo
@@ -38,6 +47,27 @@ export default function AdminNavbar() {
             Encerrar Sessão
           </button>
         </div>
+
+        {/* Menu de seções */}
+        <nav aria-label="Seções do painel" className="max-w-6xl mx-auto mt-6 flex gap-2 overflow-x-auto">
+          {SECOES.map((secao) => {
+            const ativa = pathname === secao.href;
+            return (
+              <Link
+                key={secao.href}
+                href={secao.href}
+                aria-current={ativa ? "page" : undefined}
+                className={`px-4 py-2 rounded-md text-sm whitespace-nowrap transition-colors ${
+                  ativa
+                    ? "bg-gold/15 text-gold border border-gold/40"
+                    : "text-offwhite/70 border border-transparent hover:text-offwhite hover:border-gold/20"
+                }`}
+              >
+                {secao.rotulo}
+              </Link>
+            );
+          })}
+        </nav>
       </header>
 
       {showLogoutModal && (

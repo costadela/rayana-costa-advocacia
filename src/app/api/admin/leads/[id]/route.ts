@@ -21,6 +21,42 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+const ANOTACAO_MAX = 2000;
+
+type AlteracaoLead = { status?: LeadStatus; anotacao?: string | null };
+
+// Aceita { status }, { anotacao } ou os dois juntos. Qualquer outro campo é recusado:
+// os dados que o cliente enviou (nome, caso etc.) nunca podem ser editados pelo painel.
+function validarAlteracao(body: unknown): AlteracaoLead | null {
+  if (!isRecord(body)) return null;
+
+  const chaves = Object.keys(body);
+  if (chaves.length === 0 || chaves.some((c) => c !== "status" && c !== "anotacao")) {
+    return null;
+  }
+
+  const dados: AlteracaoLead = {};
+
+  if ("status" in body) {
+    if (!isLeadStatus(body.status)) return null;
+    dados.status = body.status;
+  }
+
+  if ("anotacao" in body) {
+    if (body.anotacao === null) {
+      dados.anotacao = null;
+    } else if (typeof body.anotacao === "string") {
+      const texto = body.anotacao.trim();
+      if (texto.length > ANOTACAO_MAX) return null;
+      dados.anotacao = texto === "" ? null : texto;
+    } else {
+      return null;
+    }
+  }
+
+  return dados;
+}
+
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -42,14 +78,10 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       return NextResponse.json({ error: "Corpo da requisição inválido." }, { status: 400 });
     }
 
-    if (
-      !isRecord(body) ||
-      Object.keys(body).length !== 1 ||
-      !("status" in body) ||
-      !isLeadStatus(body.status)
-    ) {
+    const dados = validarAlteracao(body);
+    if (!dados) {
       return NextResponse.json(
-        { error: "Informe somente um status válido para o lead." },
+        { error: "Informe um status válido e/ou uma anotação de até 2000 caracteres." },
         { status: 400 }
       );
     }
@@ -61,7 +93,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 
     const { count } = await prisma.lead.updateMany({
       where: { id },
-      data: { status: body.status },
+      data: dados,
     });
 
     if (count === 0) {
