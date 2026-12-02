@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Playfair_Display, Poppins } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { SITE } from "@/lib/site";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -20,13 +21,13 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   metadataBase: new URL("https://rayanacosta.adv.br"), 
   title: "Rayana Costa — Execução Penal",
-  description: "Defesa criminal estratégica e humana. OAB/MG 192.542.",
+  description: `Defesa criminal estratégica e humana. ${SITE.oab}.`,
   icons: {
     icon: "/icon-favicon.svg",
   },
   openGraph: {
     title: "Rayana Costa — Execução Penal",
-    description: "Defesa criminal estratégica e humana. OAB/MG 192.542.",
+    description: `Defesa criminal estratégica e humana. ${SITE.oab}.`,
     url: "https://rayanacosta.adv.br",
     siteName: "Rayana Costa Advocacia",
     images: [

@@ -4,6 +4,8 @@ import LeadForm from "@/components/LeadForm";
 import Reveal from "@/components/Reveal";
 import FaqAccordion from "@/components/FaqAccordion";
 import CountUp from "@/components/CountUp";
+import { buscarContato } from "@/lib/conteudo";
+import { SITE } from "@/lib/site";
 
 const AREAS = [
   {
@@ -61,7 +63,8 @@ const STEPS = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const contato = await buscarContato();
   return (
     <main className="min-h-screen bg-black">
 {/* SECÇÃO HERO */}
@@ -220,7 +223,7 @@ export default function Home() {
 
           <Reveal>
             <p className="text-gold text-xs tracking-widest uppercase font-medium mb-2">
-              OAB/MG 192.542
+              {SITE.oab}
             </p>
             <h2 className="font-serif text-3xl sm:text-4xl text-offwhite mb-6">
               Rayana Costa
@@ -357,7 +360,7 @@ Minha atuação na Execução Penal nasceu da prática e da vivência diária no
             <p className="text-offwhite/80 text-center mb-10 text-sm sm:text-base">
               Fale diretamente com a advogada responsável pelo seu caso. Conte brevemente o que está acontecendo e receba uma orientação inicial sobre os próximos passos.
             </p>
-            <LeadForm />
+                     <LeadForm whatsapp={contato.whatsapp} />
           </Reveal>
         </div>
       </section>

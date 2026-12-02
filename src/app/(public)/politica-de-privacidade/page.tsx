@@ -1,5 +1,5 @@
-import React from "react";
 import type { Metadata } from "next";
+import { buscarContato } from "@/lib/conteudo";
 
 export const metadata: Metadata = {
   title: "Política de Privacidade e Uso de Imagem | Dra. Rayana Costa",
@@ -7,7 +7,8 @@ export const metadata: Metadata = {
     "Informações sobre privacidade, uso institucional de imagem e canal direto para solicitações de alteração ou remoção.",
 };
 
-export default function PoliticaDePrivacidadePage() {
+export default async function PoliticaDePrivacidadePage() {
+  const contato = await buscarContato();
   return (
     <div className="max-w-4xl mx-auto px-6 py-16 text-offwhite/90">
       <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-offwhite mb-8 border-b border-gold/20 pb-4">
@@ -54,10 +55,10 @@ export default function PoliticaDePrivacidadePage() {
           </p>
           <div>
             <a
-              href="mailto:rayanascosta@gmail.com"
+              href={`mailto:${contato.email}`}
               className="text-gold font-medium underline hover:text-gold/80 transition-colors text-base"
             >
-              rayanacosta.adv@hotmail.com
+              {contato.email}
             </a>
           </div>
           <p className="text-xs text-offwhite/60">

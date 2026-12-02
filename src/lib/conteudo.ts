@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { urlDaFoto } from "@/lib/fotos";
 
@@ -116,3 +117,32 @@ export async function listarCursosPublicados(): Promise<CursoPublico[]> {
     link: c.link,
   }));
 }
+
+
+// ---------- Configurações de contato ----------
+
+export type Contato = {
+  whatsapp: string;
+  email: string;
+  instagram: string | null;
+  localizacao: string;
+  horario: string;
+};
+
+// O rodapé, o formulário e as páginas pedem o contato na mesma visita:
+// o cache do React faz uma consulta só por visita.
+export const buscarContato = cache(async (): Promise<Contato> => {
+  const c = await prisma.configuracao.findUnique({ where: { id: 1 } });
+
+  if (!c) {
+    throw new Error("Configuração de contato não encontrada. Rode o seed (npx prisma db seed).");
+  }
+
+  return {
+    whatsapp: c.whatsapp,
+    email: c.email,
+    instagram: c.instagram,
+    localizacao: c.localizacao,
+    horario: c.horario,
+  };
+});

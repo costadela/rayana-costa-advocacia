@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, FormEvent, ChangeEvent } from "react";
+import { linkWhatsApp } from "@/lib/site";
 
 type Status = "idle" | "loading" | "success";
 
-export default function LeadForm() {
+export default function LeadForm({ whatsapp }: { whatsapp: string }) {
   const [status, setStatus] = useState<Status>("idle");
   const [whatsappValue, setWhatsappValue] = useState("");
   const [validationError, setValidationError] = useState("");
@@ -64,14 +65,13 @@ export default function LeadForm() {
     setStatus("loading");
     setLeadSaveError(false);
 
-    const numeroWhatsApp = "5532985094669";
     const mensagem = `Olá, Dra. Rayana. Gostaria de uma análise preliminar do meu caso.
 
 *Nome:* ${nome}
 *WhatsApp:* ${whatsappValue}
 *E-mail:* ${email}
 *Resumo do caso:* ${caso}`;
-    const url = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensagem)}`;
+    const url = linkWhatsApp(whatsapp, mensagem);
 
     window.open(url, "_blank", "noopener,noreferrer");
 
@@ -114,7 +114,7 @@ export default function LeadForm() {
         )}
         <div className="pt-2">
           <a
-            href="https://wa.me/5532985094669"
+            href={linkWhatsApp(whatsapp)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-block px-6 py-3 bg-gold text-bg font-semibold rounded-md hover:bg-goldSoft transition-all shadow-md"
