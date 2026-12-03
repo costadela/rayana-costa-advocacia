@@ -1,10 +1,13 @@
 {
-  "name": "frontend",
-  "version": "0.1.0",
+  "name": "rayana-costa-advocacia",
+  "version": "2.0.0",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev",
-    "build": "next build --webpack",
+    "build": "prisma generate && next build --webpack",
     "start": "next start",
     "lint": "eslint"
   },
@@ -15,9 +18,11 @@
     "dotenv": "^18.0.10",
     "next": "16.3.6",
     "pg": "^8.23.1",
+    "prisma": "^7.10.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.15"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -27,9 +32,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.6",
-    "prisma": "^7.10.1",
     "tailwindcss": "^4",
-    "tsx": "^4.23.15",
     "typescript": "^5"
   },
   "allowScripts": {
