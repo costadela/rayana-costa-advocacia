@@ -1,44 +1,63 @@
 # ⚖️ Rayana Costa Advocacia & Consultoria Jurídica
 
-> Plataforma web de alta performance desenvolvida para a **Dra. Rayana Costa** (OAB/MG 192.542), especialista em **Execução Penal e Advocacia Criminal**.
+> Site institucional e painel administrativo da **Dra. Rayana Costa** (OAB/MG 192.542), especialista em **Execução Penal e Advocacia Criminal**.
 
-O ecossistema reúne portal institucional para captação estratégica de clientes, exibição de projetos sociais e de direitos humanos, vitrine de cursos sobre prática em Execução Penal e painel de controle administrativo integrado.
-
----
-
-## 📌 Visão Geral e Módulos
-
-A aplicação foi projetada sob uma estética editorial minimalista de tom escuro, focada em autoridade, transparência e humanização na área criminal.
-
-### 🌟 Módulos e Rotas
-- **Home / Institucional (`/`):** Apresentação técnica, métricas de autoridade com contadores animados, áreas de atuação e perguntas frequentes.
-- **Projetos Sociais (`/projetos-sociais`):** Catálogo de iniciativas comunitárias e de direitos humanos no sistema prisional, com rotas dinâmicas (`/projetos-sociais/[slug]`) e suporte a layout/galeria personalizados.
-- **Cursos & Capacitação (`/cursos`):** Vitrine e canal de vendas/matrículas para cursos voltados ao ensino da prática em Execução Penal.
-- **Atendimento Jurídico & Captação (`/contato`):** Formulário de captação de leads em tempo real com validação de dados e direcionamento para atendimento emergencial.
-- **Política de Privacidade (`/politica-de-privacidade`):** Termos e diretrizes de privacidade e conformidade com a LGPD.
-- **Autenticação Admin (`/admin/login`):** Tela de acesso restrito para login de administradores.
-- **Painel Administrativo (`/admin`):** Dashboard privado (`AdminDashboard.tsx`) para gestão e acompanhamento de leads e conteúdos.
+**Versão 2.** A primeira versão foi construída com Supabase e conteúdo fixo no código. A versão 2 migra para PostgreSQL com Prisma, armazena as imagens em object storage e transforma o painel em um gerenciador de conteúdo: leads, projetos sociais, cursos e dados de contato passam a ser editados sem alterar código.
 
 ---
 
-## 🛠️ Tecnologias e Arquitetura
+## 📌 Módulos
 
-### **Core & backend**
-- **Framework:** [Next.js](https://nextjs.org/) (App Router)
-- **Linguagem:** [TypeScript](https://www.typescriptlang.org/)
-- **Estilização:** [Tailwind CSS](https://tailwindcss.com/)
-- **Banco de Dados & Autenticação:** [Supabase](https://supabase.com/) (`/lib/supabase/client.ts` e `projects.ts`)
+### Site
+- **Início (`/`):** apresentação, áreas de atuação, métricas e perguntas frequentes.
+- **Projetos Sociais (`/projetos-sociais`):** iniciativas no sistema prisional, com página própria para cada projeto e galeria em mosaico.
+- **Cursos (`/cursos`):** materiais, cursos e mentorias, com links de compra ou inscrição.
+- **Contato (`/contato`):** formulário de atendimento integrado ao WhatsApp.
+- **Política de Privacidade (`/politica-de-privacidade`)**
 
-#### Configuração da gestão de leads
+### Painel administrativo (`/admin`)
+- **Leads:** contatos recebidos pelo formulário, com status de atendimento e anotações internas.
+- **Projetos:** criação, edição, publicação e galeria de fotos.
+- **Cursos:** criação, edição, ordenação, capa opcional e publicação.
+- **Contato:** WhatsApp, e-mail, redes sociais e horário exibidos no site.
 
-As operações administrativas de consulta, alteração de status e exclusão usam a variável `SUPABASE_SERVICE_ROLE_KEY`, somente no servidor, para não depender das políticas RLS da tabela `leads`. Os dados pessoais e a descrição enviados pelo formulário não podem ser editados pelo painel. Configure a chave no arquivo `.env.local` durante o desenvolvimento e também nas variáveis de ambiente do serviço de hospedagem. No Supabase, copie a chave `service_role`/secret nas configurações de API do projeto. Nunca a exponha em uma variável `NEXT_PUBLIC_` nem a compartilhe no navegador.
+Imagens enviadas pelo painel são redimensionadas, convertidas para WebP e têm os metadados removidos antes do armazenamento.
 
-Essa configuração não exige alteração na estrutura do banco: a tabela `leads` deve ter as colunas `id`, `nome`, `whatsapp`, `email`, `caso`, `status` e `created_at`; os status aceitos são `novo`, `contatado`, `sem_resposta` e `cliente`.
+---
 
-### **Componentes Reutilizáveis (`/src/components`)**
-- `Navbar.tsx` & `Footer.tsx`: Componentes globais de navegação e rodapé.
-- `ProjectCard.tsx`: Card reaproveitável com efeito de hover, grayscale dinâmico e suporte a diferentes proporções.
-- `CountUp.tsx`: Animação fluida de contadores numéricos para exibição de métricas e autoridade.
-- `Reveal.tsx`: Wrapper para revelação suave de elementos durante a rolagem (scroll animation).
-- `FaqAccordion.tsx`: Sistema interativo de perguntas e respostas expansíveis.
-- `LeadForm.tsx`: Formulário integrado para captação e gerenciamento de contatos jurídicos.
+## 🛠️ Tecnologias
+
+- **[Next.js](https://nextjs.org/)** (App Router) e **TypeScript**
+- **[Tailwind CSS](https://tailwindcss.com/)**
+- **PostgreSQL** com **[Prisma](https://www.prisma.io/)** (schema e migrações versionados em `prisma/`)
+- **Object storage compatível com S3** para as imagens
+- **[sharp](https://sharp.pixelplumbing.com/)** para o tratamento das imagens
+
+---
+
+## 💻 Rodando localmente
+
+Requisitos: Node.js 24 e Docker.
+
+1. Copie `.env.example` para `.env.local` e preencha as variáveis.
+2. Suba o banco de desenvolvimento:
+   ```bash
+   docker compose -f docker-compose.dev.yml up -d
+   ```
+3. Instale as dependências, aplique as migrações e carregue o conteúdo inicial:
+   ```bash
+   npm install
+   npx prisma migrate dev
+   npx prisma db seed
+   ```
+4. Inicie o servidor:
+   ```bash
+   npm run dev
+   ```
+
+---
+
+## 📄 Histórico
+
+- **v2:** PostgreSQL + Prisma, imagens em object storage e painel de gerenciamento de conteúdo.
+- **v1:** site institucional com Supabase e captação de leads.
