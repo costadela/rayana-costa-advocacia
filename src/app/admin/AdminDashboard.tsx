@@ -447,7 +447,7 @@ export default function AdminDashboard() {
               {/* Caso completo */}
               <section className="space-y-3">
                 <h4 className="text-[11px] text-gold uppercase tracking-widest">Caso</h4>
-                <p className="text-sm text-offwhite/85 leading-relaxed whitespace-pre-wrap wrap-break-wordword">
+                              <p className="text-sm text-offwhite/85 leading-relaxed whitespace-pre-wrap wrap-break-word">
                   {leadAberto.caso}
                 </p>
               </section>

@@ -102,7 +102,7 @@ export default async function Home() {
 
     {/* Foto da Dra. Rayana  */}
     <div className="md:col-span-6 flex justify-center md:justify-start">
-      <div className="group relative w-full max-w-95 sm:max-w-105 lg:max-w-115easpect-3/4nded-xl overflow-hidden border border-gold/20 shadow-2xl cursor-pointer">
+                 <div className="group relative w-full max-w-95 sm:max-w-105 lg:max-w-115 aspect-3/4 rounded-xl overflow-hidden border border-gold/20 shadow-2xl cursor-pointer">
         <Image
           src="/imagens/rayana-hero.jpg"
           alt="Dra. Rayana Costa — Advocacia Criminal e Execução Penal"
@@ -210,7 +210,7 @@ export default async function Home() {
         <div className="max-w-6xl mx-auto px-6 grid md:grid-cols-[340px_1fr] gap-12 lg:gap-16 items-center">
           <Reveal>
             
-            <div className="relative aspect-3/4-full max-w-85ded-lg overflow-hidden border border-gold/25 shadow-2xl shadow-black/80 group mx-auto md:mx-0">
+                                <div className="relative aspect-3/4 w-full max-w-85 rounded-lg overflow-hidden border border-gold/25 shadow-2xl shadow-black/80 group mx-auto md:mx-0">
               <Image
                 src="/imagens/rayana-sobre.jpg"
                 alt="Dra. Rayana Costa, advogada especialista em Execução Penal"
