@@ -1,9 +1,11 @@
-// Preenche a largura e a altura das fotos que ainda não têm essas medidas.
-// Uso: npx tsx scripts/preencher-medidas.ts
+// Preenche a largura e a altura das fotos que ainda não têm essas medidas,
+// lendo os arquivos da pasta public/ (as fotos originais do site).
 import { config } from "dotenv";
 import sharp from "sharp";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 
 config({ path: ".env.local" });
 
@@ -12,10 +14,6 @@ const prisma = new PrismaClient({
 });
 
 async function main() {
-  const base = (process.env.FOTOS_URL ?? "").replace(/\/+$/, "");
-  if (!base.startsWith("https://")) {
-    throw new Error("FOTOS_URL precisa estar configurada com o endereço do R2.");
-  }
 
   const fotos = await prisma.projetoFoto.findMany({
     where: { OR: [{ largura: null }, { altura: null }] },
@@ -27,10 +25,7 @@ async function main() {
 
   for (const foto of fotos) {
     try {
-      const resposta = await fetch(`${base}/${foto.chave}`);
-      if (!resposta.ok) throw new Error(`R2 respondeu ${resposta.status}`);
-
-      const conteudo = Buffer.from(await resposta.arrayBuffer());
+           const conteudo = await readFile(path.join("public", foto.chave));
       const { width, height, orientation } = await sharp(conteudo).metadata();
       if (!width || !height) throw new Error("medidas não encontradas");
 
