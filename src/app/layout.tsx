@@ -1,24 +1,13 @@
 import "@/app/globals.css";
 import type { Metadata } from "next";
-import { Playfair_Display, Poppins } from "next/font/google";
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
-});
-
-const poppins = Poppins({
-  weight: ["300", "400", "500", "600"],
-  subsets: ["latin"],
-  variable: "--font-poppins",
-});
+import { playfair, poppins } from "./fonts";
 
 export const metadata: Metadata = {
   title: "Dra. Rayana Costa — Advocacia Criminal",
   description: "Advocacia & Consultoria Jurídica especializada em Execução Penal.",
-  metadataBase: new URL("https://rayanacosta.adv.br"), 
+  metadataBase: new URL("https://rayanacosta.adv.br"),
   icons: {
-    icon: "/icon.svg", 
+    icon: "/icon.svg",
   },
   openGraph: {
     title: "Dra. Rayana Costa — Advocacia & Consultoria Jurídica",
@@ -29,7 +18,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/logo.jpg", 
+        url: "/logo.jpg",
         width: 1200,
         height: 1200,
         alt: "Dra. Rayana Costa - Advocacia & Consultoria Jurídica",
@@ -52,6 +41,7 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${playfair.variable} ${poppins.variable} bg-black text-offwhite antialiased`}
     >

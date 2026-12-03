@@ -193,7 +193,7 @@ export default function GaleriaFotos({ projetoId, fotosIniciais }: Props) {
         <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           {fotos.map((foto, indice) => (
             <li key={foto.id} className="space-y-2">
-              <div className="relative aspect-[4/3] overflow-hidden rounded border border-gold/15 bg-zinc-900">
+              <div className="relative aspect-4/3 overflow-hidden rounded border border-gold/15 bg-zinc-900">
                 <Image
                   src={foto.url}
                   alt={`Foto ${indice + 1}`}

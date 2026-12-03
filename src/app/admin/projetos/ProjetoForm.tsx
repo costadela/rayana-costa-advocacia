@@ -111,7 +111,7 @@ export default function ProjetoForm({ projetoId, inicial, tagsSugeridas }: Props
             type="date"
             value={campos.data}
             onChange={(e) => alterar("data", e.target.value)}
-            className={`${estiloCampo(erros.data)} [color-scheme:dark]`}
+            className={`${estiloCampo(erros.data)} scheme-dark`}
           />
         </Campo>
       </div>

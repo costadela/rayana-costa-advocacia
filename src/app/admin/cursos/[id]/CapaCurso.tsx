@@ -81,7 +81,7 @@ export default function CapaCurso({ cursoId, capaInicial }: Props) {
       </div>
 
       <div className="flex items-center gap-6">
-        <div className="relative aspect-[3/4] w-28 shrink-0 overflow-hidden rounded-md border border-gold/20 bg-zinc-900">
+        <div className="relative aspect-3/4 w-28 shrink-0 overflow-hidden rounded-md border border-gold/20 bg-zinc-900">
           {capa ? (
             <Image src={capa} alt="Capa do curso" fill sizes="112px" className="object-cover" />
           ) : (

@@ -102,7 +102,7 @@ export default async function Home() {
 
     {/* Foto da Dra. Rayana  */}
     <div className="md:col-span-6 flex justify-center md:justify-start">
-      <div className="group relative w-full max-w-[380px] sm:max-w-[420px] lg:max-w-[460px] aspect-[3/4] rounded-xl overflow-hidden border border-gold/20 shadow-2xl cursor-pointer">
+      <div className="group relative w-full max-w-95 sm:max-w-105 lg:max-w-115easpect-3/4nded-xl overflow-hidden border border-gold/20 shadow-2xl cursor-pointer">
         <Image
           src="/imagens/rayana-hero.jpg"
           alt="Dra. Rayana Costa — Advocacia Criminal e Execução Penal"
@@ -155,7 +155,7 @@ export default async function Home() {
                   </span>
                   <span>{s.suffix}</span>
                 </p>
-                <p className="text-offwhite/80 text-xs sm:text-sm leading-relaxed max-w-[200px]">
+                <p className="text-offwhite/80 text-xs sm:text-sm leading-relaxed max-w-50">
                   {s.label}
                 </p>
               </div>
@@ -183,7 +183,7 @@ export default async function Home() {
           {AREAS.map((area) => (
             <Reveal key={area.id}>
               <div className="group relative grid grid-cols-[50px_1fr] sm:grid-cols-[70px_1fr_1.4fr] gap-4 sm:gap-8 items-baseline py-7 pl-0 border-b border-gold/15 transition-[padding] duration-300 hover:pl-4">
-                <span className="absolute left-0 top-0 bottom-0 w-[2px] bg-gold origin-top scale-y-0 transition-transform duration-300 group-hover:scale-y-100" />
+                <span className="absolute left-0 top-0 bottom-0 w-0.5 bg-gold origin-top scale-y-0 transition-transform duration-300 group-hover:scale-y-100" />
                 <span className="font-serif text-gold/60 text-sm font-medium">
                   {area.id}
                 </span>
@@ -210,7 +210,7 @@ export default async function Home() {
         <div className="max-w-6xl mx-auto px-6 grid md:grid-cols-[340px_1fr] gap-12 lg:gap-16 items-center">
           <Reveal>
             
-            <div className="relative aspect-[3/4] w-full max-w-[340px] rounded-lg overflow-hidden border border-gold/25 shadow-2xl shadow-black/80 group mx-auto md:mx-0">
+            <div className="relative aspect-3/4-full max-w-85ded-lg overflow-hidden border border-gold/25 shadow-2xl shadow-black/80 group mx-auto md:mx-0">
               <Image
                 src="/imagens/rayana-sobre.jpg"
                 alt="Dra. Rayana Costa, advogada especialista em Execução Penal"
@@ -270,7 +270,7 @@ Minha atuação na Execução Penal nasceu da prática e da vivência diária no
               ].map((c) => (
                 <div
                   key={c.l}
-                  className="pt-3 border-t border-gold/25 min-w-[90px]"
+                  className="pt-3 border-t border-gold/25 min-w-22.5"
                 >
                   <p className="font-serif text-2xl font-semibold text-offwhite mb-0.5">
                     {c.n}

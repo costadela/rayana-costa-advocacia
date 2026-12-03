@@ -72,7 +72,7 @@ function Preco({ curso }: { curso: CursoPublico }) {
 function CardComCapa({ curso, imagemUrl }: { curso: CursoPublico; imagemUrl: string }) {
   return (
     <div className="border border-gold/20 rounded-xl p-6 sm:p-8 bg-black grid sm:grid-cols-[140px_1fr] gap-6 sm:gap-8 items-center">
-      <div className="relative aspect-[3/4] w-36 sm:w-full mx-auto sm:mx-0 rounded-lg overflow-hidden border border-gold/20 shadow-lg group">
+      <div className="relative aspect-3/4 w-36 sm:w-full mx-auto sm:mx-0 rounded-lg overflow-hidden border border-gold/20 shadow-lg group">
         <Image
           src={imagemUrl}
           alt={`Capa: ${curso.titulo}`}
