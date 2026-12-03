@@ -8,6 +8,7 @@ import { SITE } from "@/lib/site";
 // Para adicionar uma seção nova ao painel, basta incluir uma linha aqui
 const SECOES = [
   { href: "/admin", rotulo: "Leads" },
+  { href: "/admin/projetos", rotulo: "Projetos" },
   { href: "/admin/contato", rotulo: "Contato" },
 ];
 
@@ -51,7 +52,8 @@ export default function AdminNavbar() {
         {/* Menu de seções */}
         <nav aria-label="Seções do painel" className="max-w-6xl mx-auto mt-6 flex gap-2 overflow-x-auto">
           {SECOES.map((secao) => {
-            const ativa = pathname === secao.href;
+            const ativa =
+              secao.href === "/admin" ? pathname === "/admin" : pathname.startsWith(secao.href);
             return (
               <Link
                 key={secao.href}
