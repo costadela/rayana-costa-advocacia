@@ -357,7 +357,7 @@ export default function AdminDashboard() {
 
       {/* Painel lateral do lead */}
       {leadAberto && (
-        <div className="fixed inset-0 z-40 flex justify-end">
+        <div className="fixed inset-0 z-40 flex items-center justify-center p-4">
           <div
             aria-hidden="true"
             onClick={fecharLead}
@@ -368,7 +368,7 @@ export default function AdminDashboard() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="lead-titulo"
-            className="relative h-full w-full max-w-lg bg-black border-l border-gold/20 overflow-y-auto"
+                       className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-lg border border-gold/20 bg-black shadow-2xl"
           >
             <div className="p-6 sm:p-8 space-y-8">
               {/* Cabeçalho */}
