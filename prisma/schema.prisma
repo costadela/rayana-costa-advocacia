@@ -53,6 +53,8 @@ model ProjetoFoto {
   projeto   Projeto  @relation(fields: [projetoId], references: [id], onDelete: Cascade)
   chave     String   @db.VarChar(255)
   ordem     Int
+  largura   Int?
+  altura    Int?
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   @@index([projetoId])

@@ -9,6 +9,7 @@ import { SITE } from "@/lib/site";
 const SECOES = [
   { href: "/admin", rotulo: "Leads" },
   { href: "/admin/projetos", rotulo: "Projetos" },
+  { href: "/admin/cursos", rotulo: "Cursos" },
   { href: "/admin/contato", rotulo: "Contato" },
 ];
 

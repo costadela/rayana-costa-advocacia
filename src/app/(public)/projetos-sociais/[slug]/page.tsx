@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import Reveal from "@/components/Reveal";
-import { buscarProjetoPublicado } from "@/lib/conteudo";
+import { buscarProjetoPublicado, type FotoGaleria } from "@/lib/conteudo";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -26,15 +26,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const heightPatterns = [
-  "h-96",
-  "h-64",
-  "h-80",
-  "h-56",
-  "h-84",
-  "h-64",
-  "h-72",
-];
+// Formato de cada foto no mosaico: o formato real dela, com limites só para os extremos.
+// Fotos muito compridas (prints, panorâmicas) são cortadas para 2:3 (em pé) ou 16:9 (deitada).
+// Foto sem medidas usa 4:3.
+function proporcao(foto: FotoGaleria): number {
+  if (!foto.largura || !foto.altura) return 4 / 3;
+  const real = foto.largura / foto.altura;
+  return Math.min(Math.max(real, 2 / 3), 16 / 9);
+}
 
 export default async function ProjectDetailPage({ params }: Props) {
   // Gera a página a cada visita, para mostrar na hora o que ela publicar no painel
@@ -107,29 +106,25 @@ export default async function ProjectDetailPage({ params }: Props) {
                   </p>
                 </div>
 
-                <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6 [column-fill:_balance]">
-                  {project.fotos.map((photoUrl, index) => {
-                    const heightClass =
-                      heightPatterns[index % heightPatterns.length];
-
-                    return (
-                      <div
-                        key={index}
-                        className={`relative w-full ${heightClass} bg-[#111113] border border-white/10 overflow-hidden group rounded-none break-inside-avoid hover:border-gold/40 transition-all duration-300`}
-                      >
-                        <Image
-                          src={photoUrl}
-                          alt={`Foto ${index + 1} do projeto ${project.titulo}`}
-                          fill
-                          className="object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        />
-                        <div className="absolute bottom-2 right-2 bg-black/80 backdrop-blur-sm px-2 py-0.5 text-[9px] font-mono text-offwhite/40 border border-white/10">
-                          {String(index + 1).padStart(2, "0")}
-                        </div>
+                <div className="columns-1 sm:columns-2 lg:columns-3 gap-6">
+                  {project.fotos.map((foto, index) => (
+                    <div
+                      key={index}
+                      style={{ aspectRatio: proporcao(foto) }}
+                      className="relative mb-6 w-full bg-[#111113] border border-white/10 overflow-hidden group rounded-none break-inside-avoid hover:border-gold/40 transition-all duration-300"
+                    >
+                      <Image
+                        src={foto.url}
+                        alt={`Foto ${index + 1} do projeto ${project.titulo}`}
+                        fill
+                        className="object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      />
+                      <div className="absolute bottom-2 right-2 bg-black/80 backdrop-blur-sm px-2 py-0.5 text-[9px] font-mono text-offwhite/40 border border-white/10">
+                        {String(index + 1).padStart(2, "0")}
                       </div>
-                    );
-                  })}
+                    </div>
+                  ))}
                 </div>
               </div>
             </Reveal>

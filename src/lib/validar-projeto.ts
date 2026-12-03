@@ -21,6 +21,8 @@ export const LIMITES_PROJETO = {
   descricao: 10000,
 } as const;
 
+export const MAXIMO_FOTOS_POR_PROJETO = 15;
+
 function texto(valor: unknown): string {
   return typeof valor === "string" ? valor.trim() : "";
 }

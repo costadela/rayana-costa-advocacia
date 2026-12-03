@@ -33,6 +33,12 @@ export type ProjetoCard = {
   tamanho: TamanhoCard;
 };
 
+export type FotoGaleria = {
+  url: string;
+  largura: number | null;
+  altura: number | null;
+};
+
 export type ProjetoDetalhe = {
   slug: string;
   tag: string;
@@ -40,7 +46,7 @@ export type ProjetoDetalhe = {
   local: string;
   data: string;
   paragrafos: string[];
-  fotos: string[];
+  fotos: FotoGaleria[];
 };
 
 export async function listarProjetosPublicados(): Promise<ProjetoCard[]> {
@@ -80,7 +86,11 @@ export async function buscarProjetoPublicado(slug: string): Promise<ProjetoDetal
       .split(/\n\s*\n/)
       .map((paragrafo) => paragrafo.trim())
       .filter(Boolean),
-    fotos: p.fotos.map((foto) => urlDaFoto(foto.chave)),
+    fotos: p.fotos.map((foto) => ({
+      url: urlDaFoto(foto.chave),
+      largura: foto.largura,
+      altura: foto.altura,
+    })),
   };
 }
 

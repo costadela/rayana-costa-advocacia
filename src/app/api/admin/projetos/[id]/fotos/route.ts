@@ -4,10 +4,10 @@ import { urlDaFoto } from "@/lib/fotos";
 import { apagarArquivo, enviarArquivo } from "@/lib/r2";
 import { ErroImagem, TAMANHO_MAXIMO_UPLOAD, gerarChave, processarFoto } from "@/lib/imagem";
 import { ehUuid, lerJson, respostas, temSessaoAdmin } from "@/lib/admin-api";
+import { MAXIMO_FOTOS_POR_PROJETO } from "@/lib/validar-projeto";
 
 type Contexto = { params: Promise<{ id: string }> };
 
-const MAXIMO_FOTOS_POR_PROJETO = 50;
 
 // Envia UMA foto (a tela manda uma de cada vez, mesmo quando ela escolhe várias)
 export async function POST(request: Request, { params }: Contexto) {
@@ -62,7 +62,13 @@ export async function POST(request: Request, { params }: Contexto) {
       });
 
       const criada = await prisma.projetoFoto.create({
-        data: { projetoId: id, chave, ordem: (ultima._max.ordem ?? -1) + 1 },
+        data: {
+          projetoId: id,
+          chave,
+          ordem: (ultima._max.ordem ?? -1) + 1,
+          largura: foto.largura,
+          altura: foto.altura,
+        },
         select: { id: true, chave: true },
       });
 

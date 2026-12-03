@@ -68,7 +68,7 @@ function Preco({ curso }: { curso: CursoPublico }) {
   );
 }
 
-// Layout com capa (como o e-book): capa à esquerda, texto e botão à direita
+// Com capa: a capa à esquerda; preço e botão embaixo do texto
 function CardComCapa({ curso, imagemUrl }: { curso: CursoPublico; imagemUrl: string }) {
   return (
     <div className="border border-gold/20 rounded-xl p-6 sm:p-8 bg-black grid sm:grid-cols-[140px_1fr] gap-6 sm:gap-8 items-center">
@@ -83,12 +83,7 @@ function CardComCapa({ curso, imagemUrl }: { curso: CursoPublico; imagemUrl: str
       </div>
 
       <div className="space-y-4">
-        <div className="space-y-2">
-          <Selo texto={curso.selo} />
-          <h2 className="font-serif text-2xl text-offwhite font-medium">{curso.titulo}</h2>
-        </div>
-
-        <p className="text-offwhite/85 text-sm leading-relaxed">{curso.descricao}</p>
+        <Cabecalho curso={curso} />
 
         <div className="pt-2 flex flex-wrap items-center gap-6 justify-between sm:justify-start">
           <Preco curso={curso} />
@@ -106,29 +101,45 @@ function CardComCapa({ curso, imagemUrl }: { curso: CursoPublico; imagemUrl: str
   );
 }
 
-// Layout sem capa (como a mentoria): texto à esquerda, botão à direita
+// Sem capa: texto à esquerda; preço e botão numa coluna de largura fixa à direita.
+// A largura fixa mantém o botão sempre no mesmo lugar, qualquer que seja o tamanho do texto.
 function CardSemCapa({ curso }: { curso: CursoPublico }) {
   return (
-    <div className="border border-gold/20 rounded-xl p-6 sm:p-8 bg-black relative overflow-hidden group">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-3 max-w-xl">
-          <Selo texto={curso.selo} />
-          <h2 className="font-serif text-2xl text-offwhite font-medium">{curso.titulo}</h2>
-          <p className="text-offwhite/85 text-sm leading-relaxed">{curso.descricao}</p>
-          <Preco curso={curso} />
+    <div className="border border-gold/20 rounded-xl p-6 sm:p-8 bg-black">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-10">
+        <div className="space-y-4 max-w-xl">
+          <Cabecalho curso={curso} />
         </div>
 
-        <div className="flex-shrink-0">
+        <div className="flex flex-col gap-3 md:w-64 shrink-0">
+          {curso.precoAtual && (
+            <div className="flex md:justify-center">
+              <Preco curso={curso} />
+            </div>
+          )}
           <a
             href={curso.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center w-full sm:w-auto px-6 py-3.5 border border-gold text-gold font-medium rounded-md hover:bg-gold hover:text-bg transition-all duration-300 focus-ring"
+            className="inline-flex items-center justify-center w-full px-4 py-3.5 border border-gold text-gold font-medium rounded-md hover:bg-gold hover:text-bg transition-all duration-300 focus-ring text-center"
           >
-            {curso.textoBotao} →
+            {curso.textoBotao}&nbsp;→
           </a>
         </div>
       </div>
     </div>
+  );
+}
+
+// Selo, título e descrição: iguais nos dois modelos de card
+function Cabecalho({ curso }: { curso: CursoPublico }) {
+  return (
+    <>
+      <div className="space-y-2">
+        <Selo texto={curso.selo} />
+        <h2 className="font-serif text-2xl text-offwhite font-medium">{curso.titulo}</h2>
+      </div>
+      <p className="text-offwhite/85 text-sm leading-relaxed">{curso.descricao}</p>
+    </>
   );
 }

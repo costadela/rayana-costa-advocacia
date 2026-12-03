@@ -3,6 +3,7 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { MAXIMO_FOTOS_POR_PROJETO } from "@/lib/validar-projeto";
 
 type Foto = { id: string; url: string };
 
@@ -25,12 +26,24 @@ export default function GaleriaFotos({ projetoId, fotosIniciais }: Props) {
   // ---------- Enviar ----------
 
   async function aoEscolherArquivos(e: ChangeEvent<HTMLInputElement>) {
-    const arquivos = Array.from(e.target.files ?? []);
+    const selecionados = Array.from(e.target.files ?? []);
     e.target.value = ""; // permite escolher os mesmos arquivos de novo, se precisar
-    if (arquivos.length === 0) return;
+    if (selecionados.length === 0) return;
 
     setErros([]);
     const novosErros: string[] = [];
+
+    // Envia só as fotos que cabem no limite e avisa quais ficaram de fora
+    const vagas = MAXIMO_FOTOS_POR_PROJETO - fotos.length;
+    const arquivos = selecionados.slice(0, Math.max(vagas, 0));
+    const deFora = selecionados.slice(Math.max(vagas, 0));
+    if (deFora.length > 0) {
+      novosErros.push(
+        `O limite é de ${MAXIMO_FOTOS_POR_PROJETO} fotos por projeto. Não foram enviadas: ${deFora
+          .map((a) => a.name)
+          .join(", ")}.`
+      );
+    }
 
     // Uma foto de cada vez: mostra o progresso e uma falha não derruba as outras
     for (let i = 0; i < arquivos.length; i++) {
@@ -122,6 +135,7 @@ export default function GaleriaFotos({ projetoId, fotosIniciais }: Props) {
   }
 
   const bloqueado = ocupado || enviando !== null;
+  const lotado = fotos.length >= MAXIMO_FOTOS_POR_PROJETO;
 
   return (
     <section className="space-y-4">
@@ -129,7 +143,8 @@ export default function GaleriaFotos({ projetoId, fotosIniciais }: Props) {
         <div>
           <h3 className="font-serif text-xl text-offwhite">Fotos</h3>
           <p className="text-xs text-offwhite/60 pt-1">
-            A primeira foto é a capa. Use as setas para mudar a ordem.
+            {fotos.length} de {MAXIMO_FOTOS_POR_PROJETO} fotos. A primeira é a capa. Use as setas
+            para mudar a ordem.
           </p>
         </div>
 
@@ -145,10 +160,14 @@ export default function GaleriaFotos({ projetoId, fotosIniciais }: Props) {
           <button
             type="button"
             onClick={() => seletor.current?.click()}
-            disabled={bloqueado}
+            disabled={bloqueado || lotado}
             className="px-5 py-2.5 border border-gold/40 text-gold rounded-md hover:bg-gold hover:text-black transition-colors text-sm font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            {enviando ? `Enviando ${enviando.atual} de ${enviando.total}...` : "+ Enviar fotos"}
+            {enviando
+              ? `Enviando ${enviando.atual} de ${enviando.total}...`
+              : lotado
+                ? "Limite de fotos atingido"
+                : "+ Enviar fotos"}
           </button>
         </div>
       </div>
